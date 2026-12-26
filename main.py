@@ -21,16 +21,19 @@ def validate(line: str) -> None:
     """Guard the brief's hard limits before anything is written."""
     if not 1 <= len(line) <= 200:
         raise ValueError(f"entry is {len(line)} chars; the limit is 200")
-    if "\n" in line:
+    if "\n" in line or "\t" in line:
         raise ValueError("entry must stay on a single line")
+    if line != line.strip():
+        raise ValueError("entry must not carry leading or trailing space")
+    if "  " in line:
+        raise ValueError("entry must not contain double spaces")
     if not line.endswith("."):
         raise ValueError("entry must read as one complete sentence")
     # The joke's structure is deliberate: one em-dash break before the
-    # punchline clause, and clean single spacing throughout.
+    # punchline clause, checked after whitespace hygiene so a spacing
+    # fault is never masked by a structural one.
     if line.count(" — ") != 1:
         raise ValueError("entry keeps exactly one punchline break")
-    if "  " in line:
-        raise ValueError("entry must not contain double spaces")
 
 
 def main() -> None:
